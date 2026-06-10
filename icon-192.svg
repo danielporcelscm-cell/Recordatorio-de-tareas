@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <rect width="192" height="192" rx="40" fill="#0a0a0a"/>
+  <!-- Mic body -->
+  <rect x="78" y="36" width="36" height="64" rx="18" fill="#b8f73a"/>
+  <!-- Mic stand arc -->
+  <path d="M56 96 Q56 132 96 132 Q136 132 136 96" stroke="#b8f73a" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <!-- Stand line -->
+  <line x1="96" y1="132" x2="96" y2="152" stroke="#b8f73a" stroke-width="8" stroke-linecap="round"/>
+  <!-- Base -->
+  <line x1="72" y1="152" x2="120" y2="152" stroke="#b8f73a" stroke-width="8" stroke-linecap="round"/>
+  <!-- Dot accent -->
+  <circle cx="150" cy="44" r="14" fill="#b8f73a" opacity="0.25"/>
+  <circle cx="150" cy="44" r="7" fill="#b8f73a"/>
+</svg>

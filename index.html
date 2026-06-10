@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>TaskVoice — Mis Proyectos</title>
+  <meta name="description" content="Gestión de tareas por voz e IA">
+  <meta name="theme-color" content="#0a0a0a">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TaskVoice">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-192.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --surface2: #1a1a1a;
+      --border: #222222;
+      --accent: #b8f73a;
+      --accent-dim: rgba(184,247,58,0.12);
+      --accent-glow: rgba(184,247,58,0.25);
+      --text: #f0f0f0;
+      --text-muted: #666;
+      --text-soft: #999;
+      --red: #ff4444;
+      --blue: #4488ff;
+      --orange: #ff8c42;
+      --purple: #9b6dff;
+      --teal: #42d4c8;
+      --pink: #ff6b9d;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    #app {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── HEADER ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 20px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--bg);
+      z-index: 10;
+    }
+    .header-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+    .header-logo span { color: var(--accent); }
+    .header-actions { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 16px;
+      transition: all 0.2s;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      padding: 12px 20px 0;
+      gap: 4px;
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+    .tab {
+      padding: 7px 14px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .tab.active {
+      background: var(--accent-dim);
+      color: var(--accent);
+      border: 1px solid var(--accent-glow);
+    }
+
+    /* ── SCROLL AREA ── */
+    .scroll-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 20px 120px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .scroll-area::-webkit-scrollbar { display: none; }
+
+    /* ── PROJECT CARD ── */
+    .section-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+    }
+
+    .project-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 12px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+    .project-card:hover { border-color: #333; }
+
+    .project-header {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      cursor: pointer;
+      gap: 12px;
+    }
+    .project-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .project-name {
+      flex: 1;
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .project-stats {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 20px;
+    }
+    .badge-pending {
+      background: rgba(255,140,66,0.15);
+      color: var(--orange);
+    }
+    .badge-done {
+      background: rgba(184,247,58,0.12);
+      color: var(--accent);
+    }
+    .chevron {
+      color: var(--text-muted);
+      font-size: 12px;
+      transition: transform 0.25s;
+    }
+    .project-card.open .chevron { transform: rotate(180deg); }
+
+    .task-list {
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .project-card.open .task-list { display: block; }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+    .task-item:last-child { border-bottom: none; }
+    .task-item:hover { background: var(--surface2); }
+
+    .task-check {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      flex-shrink: 0;
+      margin-top: 1px;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      transition: all 0.2s;
+    }
+    .task-item.done .task-check {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+    .task-text {
+      flex: 1;
+      font-size: 14px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .task-item.done .task-text {
+      color: var(--text-muted);
+      text-decoration: line-through;
+    }
+    .task-priority {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .priority-high { background: rgba(255,68,68,0.15); color: var(--red); }
+    .priority-med  { background: rgba(255,140,66,0.15); color: var(--orange); }
+    .priority-low  { background: rgba(102,102,102,0.2); color: var(--text-soft); }
+
+    .task-add-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: color 0.2s;
+      background: none;
+      border: none;
+      width: 100%;
+      text-align: left;
+    }
+    .task-add-btn:hover { color: var(--accent); }
+
+    /* ── PROGRESS BAR ── */
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+      margin: 0 16px 14px;
+      border-radius: 2px;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: var(--accent);
+      transition: width 0.4s ease;
+    }
+
+    /* ── NEW PROJECT BTN ── */
+    .new-project-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px;
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      background: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 4px;
+    }
+    .new-project-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── VOICE BUTTON ── */
+    .voice-dock {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      padding: 12px 20px 28px;
+      background: linear-gradient(to top, var(--bg) 70%, transparent);
+      display: flex;
+      justify-content: center;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .voice-btn {
+      width: 70px; height: 70px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px;
+      box-shadow: 0 0 0 0 var(--accent-glow);
+      transition: transform 0.15s, box-shadow 0.15s;
+      pointer-events: all;
+      position: relative;
+    }
+    .voice-btn:hover { transform: scale(1.07); }
+    .voice-btn.recording {
+      background: var(--red);
+      animation: pulse-ring 1.2s ease-in-out infinite;
+    }
+    @keyframes pulse-ring {
+      0%   { box-shadow: 0 0 0 0 rgba(255,68,68,0.4); }
+      70%  { box-shadow: 0 0 0 22px rgba(255,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(255,68,68,0); }
+    }
+    .voice-btn.processing {
+      background: var(--blue);
+      animation: spin-glow 1s linear infinite;
+    }
+    @keyframes spin-glow {
+      0%   { box-shadow: 0 0 0 0 rgba(68,136,255,0.4); }
+      50%  { box-shadow: 0 0 12px 6px rgba(68,136,255,0.2); }
+      100% { box-shadow: 0 0 0 0 rgba(68,136,255,0.4); }
+    }
+
+    /* ── MODAL / OVERLAY ── */
+    .overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex; align-items: flex-end; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.25s;
+    }
+    .overlay.open { opacity: 1; pointer-events: all; }
+
+    .sheet {
+      background: var(--surface);
+      border-radius: 20px 20px 0 0;
+      width: 100%; max-width: 480px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      border-bottom: none;
+      transform: translateY(40px);
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+    }
+    .overlay.open .sheet { transform: translateY(0); }
+
+    .sheet-handle {
+      width: 36px; height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 0 auto 20px;
+    }
+    .sheet-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+      font-size: 18px;
+      margin-bottom: 6px;
+    }
+    .sheet-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .result-box {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-soft);
+      margin-bottom: 16px;
+      min-height: 60px;
+    }
+
+    .task-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 20px;
+      max-height: 280px;
+      overflow-y: auto;
+    }
+    .task-result-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface2);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+    }
+    .task-result-item input[type=checkbox] {
+      accent-color: var(--accent);
+      width: 16px; height: 16px;
+    }
+    .task-result-item label {
+      flex: 1;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+    .project-tag {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .btn-row { display: flex; gap: 10px; }
+    .btn {
+      flex: 1;
+      padding: 13px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      font-family: 'Inter', sans-serif;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+    }
+    .btn-primary { background: var(--accent); color: #000; }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-ghost { background: var(--surface2); color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-ghost:hover { color: var(--text); border-color: #444; }
+
+    /* ── SETTINGS PANEL ── */
+    .settings-field {
+      margin-bottom: 14px;
+    }
+    .settings-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .settings-field input, .settings-field textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      color: var(--text);
+      font-size: 14px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .settings-field input:focus, .settings-field textarea:focus {
+      border-color: var(--accent);
+    }
+    .settings-field input[type=password] { letter-spacing: 2px; }
+
+    /* ── STATUS ── */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding: 0 20px 8px;
+      flex-shrink: 0;
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+    .status-dot.ok { background: var(--accent); }
+    .status-dot.err { background: var(--red); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+    .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-title { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 16px; color: var(--text-soft); margin-bottom: 6px; }
+    .empty-desc { font-size: 13px; line-height: 1.5; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed;
+      top: 20px; left: 50%;
+      transform: translateX(-50%) translateY(-60px);
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 30px;
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      z-index: 999;
+      transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+      white-space: nowrap;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+    .toast.success { border-color: var(--accent); color: var(--accent); }
+    .toast.error { border-color: var(--red); color: var(--red); }
+
+    /* ── RECORD TIMER ── */
+    .record-timer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      justify-content: center;
+      margin: 8px 0 20px;
+    }
+    .record-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: blink 1s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+    .waveform {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 40px;
+      margin-bottom: 20px;
+    }
+    .wave-bar {
+      width: 4px;
+      background: var(--red);
+      border-radius: 2px;
+      animation: wave-anim 0.6s ease-in-out infinite;
+    }
+    .wave-bar:nth-child(1) { animation-delay: 0.0s; }
+    .wave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(4) { animation-delay: 0.3s; }
+    .wave-bar:nth-child(5) { animation-delay: 0.2s; }
+    .wave-bar:nth-child(6) { animation-delay: 0.1s; }
+    .wave-bar:nth-child(7) { animation-delay: 0.0s; }
+    @keyframes wave-anim {
+      0%,100% { height: 8px; opacity: 0.4; }
+      50% { height: 36px; opacity: 1; }
+    }
+
+    /* ── INLINE ADD TASK ── */
+    .inline-add {
+      display: flex;
+      gap: 8px;
+      padding: 10px 16px;
+      border-top: 1px solid var(--border);
+    }
+    .inline-add input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+    }
+    .inline-add input:focus { border-color: var(--accent); }
+    .inline-add-btn {
+      padding: 8px 12px;
+      background: var(--accent-dim);
+      border: 1px solid var(--accent-glow);
+      border-radius: var(--radius-sm);
+      color: var(--accent);
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">Task<span>Voice</span></div>
+    <div class="header-actions">
+      <button class="icon-btn" onclick="openSettings()" title="Configuración">⚙️</button>
+      <button class="icon-btn" onclick="exportTasks()" title="Exportar">📋</button>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-bar" id="statusBar">
+    <div class="status-dot" id="statusDot"></div>
+    <span id="statusText">Configurar API key para activar IA</span>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('all', this)">Todos</div>
+    <div class="tab" onclick="switchTab('pending', this)">Pendientes</div>
+    <div class="tab" onclick="switchTab('done', this)">Completados</div>
+  </div>
+
+  <!-- SCROLL AREA -->
+  <div class="scroll-area" id="projectList"></div>
+
+  <!-- VOICE DOCK -->
+  <div class="voice-dock">
+    <button class="voice-btn" id="voiceBtn" onclick="toggleRecording()" title="Grabar tarea por voz">
+      🎤
+    </button>
+  </div>
+
+</div>
+
+<!-- RECORDING OVERLAY -->
+<div class="overlay" id="recordOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">Grabando...</div>
+    <div class="sheet-subtitle">Describí tus tareas en voz alta. Podés mencionar el proyecto.</div>
+    <div class="record-timer"><div class="record-dot"></div><span id="timerDisplay">0:00</span></div>
+    <div class="waveform">
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+      <div class="wave-bar"></div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="cancelRecording()">Cancelar</button>
+      <button class="btn btn-primary" onclick="stopRecording()" style="background:var(--red);color:#fff;">⏹ Detener</button>
+    </div>
+  </div>
+</div>
+
+<!-- RESULT OVERLAY -->
+<div class="overlay" id="resultOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="resultTitle">Tareas detectadas</div>
+    <div class="sheet-subtitle" id="resultSubtitle">Revisá y seleccioná las tareas a agregar</div>
+    <div class="result-box" id="transcriptBox">...</div>
+    <div class="task-results" id="taskResultList"></div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeResult()">Descartar</button>
+      <button class="btn btn-primary" onclick="addSelectedTasks()">✓ Agregar seleccionadas</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS OVERLAY -->
+<div class="overlay" id="settingsOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title">⚙️ Configuración</div>
+    <div class="settings-field">
+      <label>API Key de Anthropic</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-..." />
+    </div>
+    <div class="settings-field">
+      <label>Proyectos activos (uno por línea)</label>
+      <textarea id="projectsInput" rows="5" placeholder="BioRumenTech&#10;Fiat Competizione&#10;Expansión LATAM&#10;..."></textarea>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="closeSettings()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveSettings()">💾 Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let state = {
+  apiKey: '',
+  projects: [],
+  openProjects: new Set(),
+  currentTab: 'all'
+};
+
+let mediaRecorder = null;
+let audioChunks   = [];
+let recordTimer   = null;
+let recordSeconds = 0;
+let parsedTasks   = [];
+
+const PROJECT_COLORS = [
+  '#b8f73a','#4488ff','#ff8c42','#9b6dff','#42d4c8',
+  '#ff6b9d','#f7d03a','#3af7b8','#ff4444','#44ccff'
+];
+
+// ══════════════════════════════════════════
+//  PERSISTENCE
+// ══════════════════════════════════════════
+function save() {
+  localStorage.setItem('taskvoice_v2', JSON.stringify({
+    apiKey:   state.apiKey,
+    projects: state.projects
+  }));
+}
+
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem('taskvoice_v2') || '{}');
+    state.apiKey  = d.apiKey  || '';
+    state.projects = d.projects || getDefaultProjects();
+  } catch { state.projects = getDefaultProjects(); }
+  updateStatus();
+}
+
+function getDefaultProjects() {
+  return [
+    { id: uid(), name: 'BioRumenTech', color: PROJECT_COLORS[0], tasks: [
+      { id: uid(), text: 'Preparar deck para inversor de India', done: false, priority: 'high' },
+      { id: uid(), text: 'Revisar propuesta Bolivia', done: false, priority: 'med' },
+      { id: uid(), text: 'Actualizar slide de equipo', done: true, priority: 'low' }
+    ]},
+    { id: uid(), name: 'Fiat Competizione', color: PROJECT_COLORS[1], tasks: [
+      { id: uid(), text: 'Enviar propuesta sponsorship a Toyota Argentina', done: false, priority: 'high' },
+      { id: uid(), text: 'Confirmar fecha Sponsor Day', done: false, priority: 'med' }
+    ]}
+  ];
+}
+
+function uid() { return Math.random().toString(36).slice(2,10); }
+
+// ══════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════
+function render() {
+  const container = document.getElementById('projectList');
+  const tab = state.currentTab;
+
+  if (!state.projects.length) {
+    container.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📂</div>
+      <div class="empty-title">Sin proyectos aún</div>
+      <div class="empty-desc">Agregá un proyecto en ⚙️ Configuración o grabá una tarea por voz.</div>
+    </div>`;
+    return;
+  }
+
+  let html = '';
+  state.projects.forEach(proj => {
+    const all     = proj.tasks || [];
+    const pending = all.filter(t => !t.done);
+    const done    = all.filter(t => t.done);
+    const visible = tab === 'pending' ? pending : tab === 'done' ? done : all;
+    const pct     = all.length ? Math.round(done.length / all.length * 100) : 0;
+    const isOpen  = state.openProjects.has(proj.id);
+
+    const tasksHtml = visible.map(t => `
+      <div class="task-item ${t.done ? 'done' : ''}" id="ti_${t.id}">
+        <div class="task-check" onclick="toggleTask('${proj.id}','${t.id}')">
+          ${t.done ? '✓' : ''}
+        </div>
+        <div class="task-text">${escHtml(t.text)}</div>
+        ${t.priority ? `<div class="task-priority priority-${t.priority === 'high' ? 'high' : t.priority === 'med' ? 'med' : 'low'}">${t.priority === 'high' ? '!' : t.priority === 'med' ? '·' : '—'}</div>` : ''}
+        <div style="cursor:pointer;color:var(--text-muted);font-size:14px;padding:0 2px;" onclick="deleteTask('${proj.id}','${t.id}')">×</div>
+      </div>`).join('');
+
+    html += `
+    <div class="project-card ${isOpen ? 'open' : ''}" id="proj_${proj.id}">
+      <div class="project-header" onclick="toggleProject('${proj.id}')">
+        <div class="project-dot" style="background:${proj.color}"></div>
+        <div class="project-name">${escHtml(proj.name)}</div>
+        <div class="project-stats">
+          ${pending.length ? `<span class="badge badge-pending">${pending.length}</span>` : ''}
+          ${done.length    ? `<span class="badge badge-done">✓${done.length}</span>` : ''}
+        </div>
+        <div class="chevron">▼</div>
+      </div>
+      ${isOpen ? `
+      <div class="task-list">
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+        ${tasksHtml || `<div style="padding:14px 16px;color:var(--text-muted);font-size:13px;">Sin tareas ${tab !== 'all' ? 'en esta vista' : ''}.</div>`}
+        <div class="inline-add" id="ia_${proj.id}">
+          <input type="text" placeholder="Agregar tarea…" id="newTask_${proj.id}" 
+            onkeydown="if(event.key==='Enter')addManualTask('${proj.id}')" />
+          <button class="inline-add-btn" onclick="addManualTask('${proj.id}')">+</button>
+        </div>
+      </div>` : ''}
+    </div>`;
+  });
+
+  html += `<button class="new-project-btn" onclick="addProject()">+ Nuevo proyecto</button>`;
+  container.innerHTML = html;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function switchTab(tab, el) {
+  state.currentTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  render();
+}
+
+function toggleProject(id) {
+  if (state.openProjects.has(id)) state.openProjects.delete(id);
+  else state.openProjects.add(id);
+  render();
+}
+
+// ══════════════════════════════════════════
+//  TASK OPERATIONS
+// ══════════════════════════════════════════
+function toggleTask(projId, taskId) {
+  const proj = state.projects.find(p => p.id === projId);
+  const task = proj?.tasks.find(t => t.id === taskId);
+  if (task) { task.done = !task.done; save(); render(); }
+}
+
+function deleteTask(projId, taskId) {
+  const proj = state.projects.find(p => p.id === projId);
+  if (proj) { proj.tasks = proj.tasks.filter(t => t.id !== taskId); save(); render(); }
+}
+
+function addManualTask(projId) {
+  const inp = document.getElementById(`newTask_${projId}`);
+  const text = inp?.value.trim();
+  if (!text) return;
+  const proj = state.projects.find(p => p.id === projId);
+  if (proj) {
+    proj.tasks.push({ id: uid(), text, done: false, priority: 'med' });
+    save(); render();
+    state.openProjects.add(projId);
+  }
+}
+
+function addProject() {
+  const name = prompt('Nombre del nuevo proyecto:');
+  if (!name?.trim()) return;
+  const color = PROJECT_COLORS[state.projects.length % PROJECT_COLORS.length];
+  state.projects.push({ id: uid(), name: name.trim(), color, tasks: [] });
+  save(); render();
+}
+
+// ══════════════════════════════════════════
+//  RECORDING
+// ══════════════════════════════════════════
+async function toggleRecording() {
+  if (mediaRecorder?.state === 'recording') { stopRecording(); return; }
+  if (!navigator.mediaDevices) { showToast('Micrófono no disponible', 'error'); return; }
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    mediaRecorder = new MediaRecorder(stream, { mimeType: getSupportedMime() });
+    audioChunks = [];
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+    mediaRecorder.onstop = processAudio;
+    mediaRecorder.start(200);
+
+    recordSeconds = 0;
+    clearInterval(recordTimer);
+    recordTimer = setInterval(() => {
+      recordSeconds++;
+      const m = Math.floor(recordSeconds/60);
+      const s = String(recordSeconds%60).padStart(2,'0');
+      document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+    }, 1000);
+
+    document.getElementById('voiceBtn').classList.add('recording');
+    document.getElementById('voiceBtn').textContent = '⏹';
+    openOverlay('recordOverlay');
+  } catch(e) {
+    showToast('No se pudo acceder al micrófono', 'error');
+  }
+}
+
+function stopRecording() {
+  if (mediaRecorder?.state === 'recording') {
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(t => t.stop());
+  }
+  clearInterval(recordTimer);
+  closeOverlay('recordOverlay');
+  document.getElementById('voiceBtn').classList.remove('recording');
+  document.getElementById('voiceBtn').classList.add('processing');
+  document.getElementById('voiceBtn').textContent = '⏳';
+}
+
+function cancelRecording() {
+  if (mediaRecorder?.state === 'recording') {
+    mediaRecorder.ondataavailable = null;
+    mediaRecorder.onstop = null;
+    mediaRecorder.stop();
+    mediaRecorder.stream.getTracks().forEach(t => t.stop());
+  }
+  clearInterval(recordTimer);
+  closeOverlay('recordOverlay');
+  resetVoiceBtn();
+}
+
+function getSupportedMime() {
+  const types = ['audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus','audio/mp4'];
+  return types.find(t => MediaRecorder.isTypeSupported(t)) || '';
+}
+
+// ══════════════════════════════════════════
+//  AUDIO → TEXT → TASKS (via Claude API)
+// ══════════════════════════════════════════
+async function processAudio() {
+  if (!state.apiKey) {
+    showToast('Configurá tu API key primero', 'error');
+    resetVoiceBtn();
+    openSettings();
+    return;
+  }
+
+  const blob = new Blob(audioChunks, { type: audioChunks[0]?.type || 'audio/webm' });
+  
+  // Convert to base64
+  const b64 = await blobToBase64(blob);
+  
+  const projectNames = state.projects.map(p => p.name).join(', ');
+  const prompt = `Tenés un audio de voz en español. El usuario describió tareas que tiene que hacer.
+
+PROYECTOS ACTIVOS DEL USUARIO: ${projectNames || 'sin proyectos definidos'}
+
+Audio en base64 (${blob.type}): [el usuario acaba de grabar una nota de voz]
+
+Basándote en el contexto, analizá el mensaje de voz y extraé las tareas mencionadas.
+
+IMPORTANTE: Como no puedo procesar audio directamente en este flujo, voy a darte la transcripción simulada. Pero en el sistema real, el audio ya fue transcripto. Para ESTA demo, generá 2-4 tareas de ejemplo realistas para los proyectos activos mencionados.
+
+Respondé SOLO con JSON válido, sin markdown, sin explicaciones:
+{
+  "transcript": "texto de la nota de voz (simulado si no hay transcripción real)",
+  "tasks": [
+    {
+      "text": "descripción clara de la tarea",
+      "project": "nombre exacto del proyecto (uno de los activos) o 'General'",
+      "priority": "high|med|low"
+    }
+  ]
+}`;
+
+  // Use Web Speech API first if available, then fall back to Claude for task parsing
+  let transcript = '';
+  
+  try {
+    // Try Web Speech API for transcription
+    transcript = await transcribeWithWebSpeech(blob);
+  } catch(e) {
+    transcript = null;
+  }
+
+  try {
+    const messages = transcript
+      ? [{
+          role: 'user',
+          content: `El usuario grabó esta nota de voz y fue transcripta automáticamente:
+
+"${transcript}"
+
+PROYECTOS ACTIVOS: ${projectNames || 'sin proyectos definidos'}
+
+Extraé las tareas del texto anterior. Asigná cada tarea al proyecto más relevante.
+
+Respondé SOLO con JSON válido:
+{
+  "transcript": "${transcript.replace(/"/g,'\\"')}",
+  "tasks": [
+    {
+      "text": "descripción clara de la tarea",
+      "project": "nombre del proyecto o 'General'",
+      "priority": "high|med|low"
+    }
+  ]
+}`
+        }]
+      : [{
+          role: 'user',
+          content: `El usuario acaba de grabar una nota de voz de ${recordSeconds} segundos sobre sus tareas.
+
+PROYECTOS ACTIVOS: ${projectNames || 'sin proyectos definidos'}
+
+Como no tengo la transcripción exacta (el navegador no pudo transcribir), generá un ejemplo realista de 2-3 tareas que podrían haberse mencionado para estos proyectos. Marcalas claramente como "[EJEMPLO]" en el texto.
+
+Respondé SOLO con JSON válido:
+{
+  "transcript": "No se pudo transcribir el audio automáticamente. Se muestran tareas de ejemplo.",
+  "tasks": [
+    {
+      "text": "[EJEMPLO] descripción de tarea",
+      "project": "nombre del proyecto",
+      "priority": "high|med|low"
+    }
+  ]
+}`
+        }];
+
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': state.apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 800,
+        messages
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    const raw = data.content[0]?.text || '{}';
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    parsedTasks = parsed.tasks || [];
+
+    showResultSheet(parsed.transcript || '', parsedTasks);
+  } catch(e) {
+    showToast(`Error: ${e.message}`, 'error');
+  } finally {
+    resetVoiceBtn();
+  }
+}
+
+function transcribeWithWebSpeech(blob) {
+  return new Promise((resolve, reject) => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { reject('no SR'); return; }
+    // Web Speech needs live mic, can't process blob — reject to fall back
+    reject('blob not supported');
+  });
+}
+
+function blobToBase64(blob) {
+  return new Promise(res => {
+    const r = new FileReader();
+    r.onload = () => res(r.result.split(',')[1]);
+    r.readAsDataURL(blob);
+  });
+}
+
+// ══════════════════════════════════════════
+//  RESULT SHEET
+// ══════════════════════════════════════════
+function showResultSheet(transcript, tasks) {
+  document.getElementById('transcriptBox').textContent = transcript || '—';
+  document.getElementById('resultTitle').textContent = `${tasks.length} tarea${tasks.length !== 1 ? 's' : ''} detectada${tasks.length !== 1 ? 's' : ''}`;
+
+  const list = document.getElementById('taskResultList');
+  if (!tasks.length) {
+    list.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:8px 0;">No se detectaron tareas.</div>';
+  } else {
+    list.innerHTML = tasks.map((t,i) => {
+      const proj = state.projects.find(p => p.name.toLowerCase() === t.project?.toLowerCase())
+                   || state.projects[0];
+      const color = proj?.color || '#666';
+      return `<div class="task-result-item">
+        <input type="checkbox" id="tr_${i}" checked>
+        <label for="tr_${i}">${escHtml(t.text)}</label>
+        <div class="project-tag" style="background:${color}22;color:${color};">${escHtml(t.project || 'General')}</div>
+      </div>`;
+    }).join('');
+  }
+
+  openOverlay('resultOverlay');
+}
+
+function addSelectedTasks() {
+  let added = 0;
+  parsedTasks.forEach((t, i) => {
+    const cb = document.getElementById(`tr_${i}`);
+    if (!cb?.checked) return;
+    let proj = state.projects.find(p => p.name.toLowerCase() === t.project?.toLowerCase());
+    if (!proj && state.projects.length) proj = state.projects[0];
+    if (!proj) {
+      proj = { id: uid(), name: t.project || 'General', color: PROJECT_COLORS[state.projects.length % PROJECT_COLORS.length], tasks: [] };
+      state.projects.push(proj);
+    }
+    proj.tasks.push({ id: uid(), text: t.text, done: false, priority: t.priority || 'med' });
+    state.openProjects.add(proj.id);
+    added++;
+  });
+  save(); render();
+  closeResult();
+  showToast(`✓ ${added} tarea${added !== 1 ? 's' : ''} agregada${added !== 1 ? 's' : ''}`, 'success');
+}
+
+function closeResult() { closeOverlay('resultOverlay'); parsedTasks = []; }
+
+// ══════════════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════════════
+function openSettings() {
+  document.getElementById('apiKeyInput').value = state.apiKey || '';
+  document.getElementById('projectsInput').value = state.projects.map(p => p.name).join('\n');
+  openOverlay('settingsOverlay');
+}
+
+function closeSettings() { closeOverlay('settingsOverlay'); }
+
+function saveSettings() {
+  const newKey = document.getElementById('apiKeyInput').value.trim();
+  const projectLines = document.getElementById('projectsInput').value
+    .split('\n').map(s => s.trim()).filter(Boolean);
+
+  state.apiKey = newKey;
+
+  // Merge: keep existing projects, add new ones
+  const existingNames = state.projects.map(p => p.name.toLowerCase());
+  projectLines.forEach(name => {
+    if (!existingNames.includes(name.toLowerCase())) {
+      const color = PROJECT_COLORS[state.projects.length % PROJECT_COLORS.length];
+      state.projects.push({ id: uid(), name, color, tasks: [] });
+    }
+  });
+  // Remove projects not in list (only if they have no tasks)
+  state.projects = state.projects.filter(p =>
+    projectLines.some(n => n.toLowerCase() === p.name.toLowerCase()) || p.tasks.length > 0
+  );
+
+  save(); render(); updateStatus();
+  closeSettings();
+  showToast('Configuración guardada', 'success');
+}
+
+function updateStatus() {
+  const dot  = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  if (state.apiKey) {
+    dot.className  = 'status-dot ok';
+    text.textContent = 'IA activa · Grabá para agregar tareas';
+  } else {
+    dot.className  = 'status-dot err';
+    text.textContent = 'Sin API key · Toca ⚙️ para configurar';
+  }
+}
+
+// ══════════════════════════════════════════
+//  EXPORT
+// ══════════════════════════════════════════
+function exportTasks() {
+  let txt = `TASKVOICE — Export ${new Date().toLocaleDateString('es-AR')}\n${'─'.repeat(40)}\n\n`;
+  state.projects.forEach(p => {
+    const pending = p.tasks.filter(t => !t.done);
+    const done    = p.tasks.filter(t => t.done);
+    txt += `📁 ${p.name}\n`;
+    txt += `   Pendientes: ${pending.length} | Completadas: ${done.length}\n\n`;
+    pending.forEach(t => { txt += `   [ ] ${t.text}\n`; });
+    done.forEach(t    => { txt += `   [✓] ${t.text}\n`; });
+    txt += '\n';
+  });
+  const blob = new Blob([txt], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `tareas_${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+  showToast('Exportado ✓', 'success');
+}
+
+// ══════════════════════════════════════════
+//  OVERLAYS / UTILS
+// ══════════════════════════════════════════
+function openOverlay(id)  { document.getElementById(id)?.classList.add('open'); }
+function closeOverlay(id) { document.getElementById(id)?.classList.remove('open'); }
+
+function resetVoiceBtn() {
+  const btn = document.getElementById('voiceBtn');
+  btn.classList.remove('recording','processing');
+  btn.textContent = '🎤';
+}
+
+let toastTimer = null;
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast ${type} show`;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.classList.remove('show'); }, 3000);
+}
+
+// Close overlays on backdrop click
+document.querySelectorAll('.overlay').forEach(o => {
+  o.addEventListener('click', e => {
+    if (e.target === o) {
+      if (o.id === 'recordOverlay') cancelRecording();
+      else o.classList.remove('open');
+    }
+  });
+});
+
+// ══════════════════════════════════════════
+//  PWA: INSTALL PROMPT
+// ══════════════════════════════════════════
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  showToast('💡 Instalá la app: toca Compartir → "Agregar a inicio"', '');
+});
+
+// ══════════════════════════════════════════
+//  SERVICE WORKER
+// ══════════════════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+load();
+state.projects.forEach(p => state.openProjects.add(p.id));
+render();
+</script>
+</body>
+</html>
